@@ -13,6 +13,9 @@ services:
       - "${PORT:-3000}:3000"
     environment:
       - NEXT_PUBLIC_TESTFLIGHT_CODE=${NEXT_PUBLIC_TESTFLIGHT_CODE}
+      # Lu à l'exécution par app/api/testflight (les NEXT_PUBLIC_* sont figés au build, fait
+      # sur GitHub Actions sans ce code) : bouton iPhone de la landing.
+      - TESTFLIGHT_CODE=${NEXT_PUBLIC_TESTFLIGHT_CODE}
       - NODE_ENV=${NODE_ENV:-production}
       - NEXT_TELEMETRY_DISABLED=1
     restart: unless-stopped

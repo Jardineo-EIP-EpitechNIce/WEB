@@ -101,13 +101,25 @@ const showRelease = (data) => {
 };
 
 // Suivi des clics de telechargement (envoye a GA4 via GTM, seulement si le visiteur a accepte les cookies).
-const trackDownload = (platform, source, version) => {
+// placement : "hero" (bouton principal en haut de page) ou "final" (section #telecharger), pour
+// mesurer l'effet du lien direct vers le store dans la section d'accueil (issue #555).
+const trackDownload = (platform, source, version, placement = "final") => {
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event: "download_app", platform, source: source || undefined, app_version: version || undefined });
+  window.dataLayer.push({ event: "download_app", platform, source: source || undefined, app_version: version || undefined, placement });
 };
 androidBtn.addEventListener("click", () => trackDownload("android", "play"));
 apkLink.addEventListener("click", () => trackDownload("android", "apk", androidVersion.textContent.replace(/[()v]/g, "")));
 iosBtn.addEventListener("click", () => trackDownload("ios", "testflight"));
+
+// Sur téléphone, le bouton principal ouvre directement le store au lieu de faire défiler
+// jusqu'en bas de page. Sur ordinateur, il garde le défilement vers #telecharger.
+const heroCta = document.getElementById("hero-cta");
+const pointHeroToStore = (btn, platform, source) => {
+  heroCta.href = btn.href;
+  heroCta.target = "_blank";
+  heroCta.rel = "noopener";
+  heroCta.addEventListener("click", () => trackDownload(platform, source, undefined, "hero"));
+};
 
 const apkData = loadJson("/apk/latest.json").catch(() => null);
 
@@ -136,6 +148,8 @@ const iosReady = isAndroid
       .catch(() => false);
 
 Promise.all([androidReady, iosReady]).then(([android, ios]) => {
+  if (isAndroid && android) pointHeroToStore(androidBtn, "android", "play");
+  if (isIos && ios) pointHeroToStore(iosBtn, "ios", "testflight");
   if (isIos && ios) androidBtn.parentElement.append(iosBtn);
   if (android || ios) return;
   dlMsg.textContent = isIos

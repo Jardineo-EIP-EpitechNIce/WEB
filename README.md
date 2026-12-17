@@ -69,11 +69,19 @@ docker-compose up dev
 ### Docker Production
 
 ```bash
-# Build and start production container
-docker-compose up prod --build
+# Image locale
+docker build -t jardineo-web .
+WEB_IMAGE=jardineo-web WEB_PULL_POLICY=never docker compose up
 
 # Access at http://localhost:3000
 ```
+
+**Déploiement (jardineo.eu)** : chaque push sur `main` lance `.github/workflows/docker-image.yml`,
+qui construit l'image sur GitHub Actions, la pousse sur `ghcr.io/jardineo-eip-epitechnice/web`
+(`:main` et `:sha-<commit>`) puis appelle le webhook Dokploy (secret `DOKPLOY_WEBHOOK_WEB`).
+Le serveur ne fait que tirer l'image : ne jamais y relancer un `next build` (3,8 Go de RAM).
+Retour arrière : `WEB_IMAGE=ghcr.io/jardineo-eip-epitechnice/web:sha-<commit>` dans
+l'environnement du compose Dokploy, puis Deploy.
 
 ## 📦 APK Management
 

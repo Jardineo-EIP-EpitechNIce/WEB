@@ -1,14 +1,13 @@
 # Docker Compose configuration for Jardineo Web Portal
-# Usage: docker compose up
+# Usage: docker compose up (tire l'image GHCR, voir plus bas)
 
 services:
   jardineo-web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        NODE_ENV: production
-        NEXT_PUBLIC_TESTFLIGHT_CODE: ${NEXT_PUBLIC_TESTFLIGHT_CODE}
+    # Image construite par GitHub Actions (.github/workflows/docker-image.yml) : le serveur
+    # ne compile plus le site. Pour un build local : docker build -t jardineo-web . puis
+    # WEB_IMAGE=jardineo-web docker compose up
+    image: ${WEB_IMAGE:-ghcr.io/jardineo-eip-epitechnice/web:main}
+    pull_policy: ${WEB_PULL_POLICY:-always}
     container_name: jardineo-web
     ports:
       - "${PORT:-3000}:3000"

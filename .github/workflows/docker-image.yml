@@ -1,0 +1,77 @@
+name: Web - Image Docker et déploiement
+
+# Construit l'image du site sur GitHub Actions et la publie sur GHCR, puis déclenche
+# le redéploiement Dokploy. Le serveur de prod (EpitechVM, 3,8 Go de RAM) ne fait plus
+# que tirer l'image : un `next build` sur ce serveur a déjà fait tomber la prod (18/11).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: jardineo-eip-epitechnice/web
+
+jobs:
+  image:
+    name: Build, push et déploiement
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags, labels)
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=ref,event=branch
+            type=sha,prefix=sha-
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            NODE_ENV=production
+            NEXT_PUBLIC_TESTFLIGHT_CODE=${{ secrets.NEXT_PUBLIC_TESTFLIGHT_CODE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Webhook Dokploy du compose « Website » (source GitHub, branche main). Les en-têtes
+      # imitent un push GitHub : Dokploy vérifie la branche avant de redéployer.
+      - name: Trigger Dokploy deploy (production)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          # Dokploy répond 301 (et non une erreur) si la branche ne correspond pas : on exige 200.
+          code=$(curl -sS -o /tmp/dokploy.json -w '%{http_code}' -X POST "$WEBHOOK" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Event: push" \
+            -d "{\"ref\":\"refs/heads/main\",\"after\":\"${GITHUB_SHA}\",\"head_commit\":{\"id\":\"${GITHUB_SHA}\",\"message\":\"image ${GITHUB_SHA::7}\"}}")
+          cat /tmp/dokploy.json; echo
+          test "$code" = "200"
+        env:
+          WEBHOOK: ${{ secrets.DOKPLOY_WEBHOOK_WEB }}

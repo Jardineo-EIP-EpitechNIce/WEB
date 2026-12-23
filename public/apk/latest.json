@@ -1,16 +1,15 @@
 {
-  "version": "1.6.0",
-  "file": "Jardineo-v1.6.0.apk",
-  "releaseDate": "2026-12-18",
-  "downloadUrl": "https://github.com/Jardineo-EIP-EpitechNIce/WEB/releases/download/v1.6.0/Jardineo-v1.6.0.apk",
+  "version": "1.7.0",
+  "file": "Jardineo-v1.7.0.apk",
+  "releaseDate": "2026-12-23",
+  "downloadUrl": "https://github.com/Jardineo-EIP-EpitechNIce/WEB/releases/download/v1.7.0/Jardineo-v1.7.0.apk",
   "changelog": [
-    "Une nouvelle barre de navigation : Accueil, Mon Jardin et Identifier au centre",
-    "Créez une parcelle en 5 étapes, guidé par Jardi",
-    "Des conseils personnalisés pour chacune de vos parcelles, avec l'état de santé de votre jardin",
-    "L'historique de ce que vous avez planté, et vos capteurs connectés",
-    "Des thèmes aux couleurs des saisons, en mode clair, sombre ou automatique",
-    "Répondez aux commentaires et rejoignez des associations de jardinage",
-    "Un mode vacances plus simple et des missions plus claires",
-    "Une application plus fluide et plus accessible"
+    "Aimez et modifiez les commentaires de la communauté",
+    "Choisissez vous-même si vous partagez vos statistiques d'utilisation",
+    "Récupérez une copie de vos données depuis les Paramètres",
+    "Une photo non analysée est signalée et peut être relancée",
+    "Des messages d'erreur plus clairs et moins de saisies perdues",
+    "Une application plus lisible et mieux annoncée par les lecteurs d'écran",
+    "Des images plus légères et une application plus fluide"
   ]
 }

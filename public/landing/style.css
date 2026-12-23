@@ -406,3 +406,4 @@ picture.shot::after {
   .reveal { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
 }
+.legal-list + p { margin-top: 14px; }
